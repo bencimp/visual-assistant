@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Visual Assistant API
+  version: "1.0"
+  description: |
+    Build a Visual Assistant API. Users upload images and chat about them.
+    AI responses are mocked - you decide what they return.
+
+    This spec lists the endpoints we expect. Request/response shapes,
+    status codes, and error handling are up to you.
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Must return 200 when the service is ready.
+      responses:
+        "200":
+          description: OK
+
+  /upload:
+    post:
+      summary: Upload an image
+      description: Accepts an image file and returns some identifier the client can use later.
+      responses:
+        "201":
+          description: Image accepted
+
+  /chat/{image_id}:
+    parameters:
+      - name: image_id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Retrieve conversation history for an image
+      description: |
+        Returns the stored chat history for the given image.
+        Response shape is yours to design.
+      responses:
+        "200":
+          description: Conversation history
+    post:
+      summary: Chat about an uploaded image (non-streaming)
+      description: |
+        Takes a prompt and returns the full assistant response.
+        Prior conversation history for this image should be used as context
+        and the new exchange appended to history. History must persist
+        across container restarts.
+      responses:
+        "200":
+          description: Assistant response
+
+  /chat-stream/{image_id}:
+    parameters:
+      - name: image_id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Chat about an uploaded image (streaming)
+      description: |
+        Takes a prompt and streams the assistant response back to the client with Server-Sent Events. Same history semantics as POST /chat/{image_id}: prior history is used as context and the new exchange is appended.
+        History must persist across container restarts.
+      responses:
+        "200":
+          description: Streamed assistant response
+          content:
+            text/event-stream:
+              schema:
+                type: string
